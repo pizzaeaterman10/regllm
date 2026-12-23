@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from collections import Counter
 from collections.abc import Sequence
@@ -194,6 +195,10 @@ def _add_source_args(p: argparse.ArgumentParser, required: bool, plugins: dict[s
 
 
 def _source_adapter(args: argparse.Namespace) -> SourceAdapter | None:
+    if not math.isfinite(args.crawl_delay) or args.crawl_delay < 0:
+        raise ValueError(
+            f"--crawl-delay must be a number of seconds, 0 or more; got {args.crawl_delay}"
+        )
     if not args.source:
         return None
     options = SourceOptions(

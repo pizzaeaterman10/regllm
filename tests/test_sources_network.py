@@ -278,6 +278,13 @@ def test_uk_legislation_crawl_delay_and_rate_floor(fixtures_dir):
     assert fast.client.min_interval == pytest.approx(300 / 1500)
 
 
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), -1])
+def test_uk_legislation_rejects_bad_crawl_delay(value):
+    url = "https://www.legislation.gov.uk/ukpga/2000/8/section/19"
+    with pytest.raises(SourceError, match="0 or more; got"):
+        UkLegislationAdapter([url], crawl_delay=value)
+
+
 @pytest.mark.parametrize(
     "url",
     [

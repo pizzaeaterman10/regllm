@@ -362,3 +362,18 @@ def test_cli_fetch_does_not_parse_the_earlier_file(tmp_path, capsys):
 
     assert main(["fetch", *args]) == 1
     assert "(1 provision from an earlier fetch)" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("value", ["nan", "inf", "-5"])
+def test_cli_fetch_rejects_bad_crawl_delay(tmp_path, capsys, monkeypatch, value):
+    def no_network(*args, **kwargs):
+        pytest.fail("a request was made")
+
+    monkeypatch.setattr("regllm.sources.http.urllib_fetch", no_network)
+    url = "https://www.legislation.gov.uk/ukpga/2000/8/section/19"
+    args = ["fetch", "--source", "uk-legislation", "--url", url, "-o", str(tmp_path / "out")]
+
+    assert main([*args, f"--crawl-delay={value}"]) == 1
+    err = capsys.readouterr().err
+    assert "regllm: error: --crawl-delay must be a number of seconds, 0 or more; got" in err
+    assert err.count("\n") == 1
